@@ -7,11 +7,12 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 runtime = Path(sys.argv[1]).resolve()
+plugin = (root / "hajimu_science.hjp").resolve().as_posix()
 
 
 def run(path):
-    p = subprocess.run([runtime, path], cwd=root, capture_output=True,
-                       text=True, timeout=30)
+    p = subprocess.run([runtime.as_posix(), (root / path).resolve().as_posix()], cwd=root, capture_output=True,
+                       encoding="utf-8", timeout=30)
     assert p.returncode == 0 and not p.stderr, (p.stdout, p.stderr)
     return p.stdout.splitlines()
 
@@ -37,8 +38,8 @@ def verify(lines, expected):
 verify(run("examples/quickstart.jp"), [math.sqrt(2), 3, [0, -2], 0.6875])
 verify(run("examples/fit_ode.jp"), [[2, 1], 0, [0, 1, 0], [1, math.cos(1), -math.sin(1)]])
 verify(run("examples/adaptive.jp"), [[0, 100], [5, 20+80*math.exp(-5)], "真"])
-source = """
-取り込む "hajimu_science" として P
+source = f"""
+取り込む "{plugin}" として P
 関数 f(x):
     戻す x*x-2
 終わり

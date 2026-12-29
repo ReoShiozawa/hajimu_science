@@ -55,7 +55,7 @@ static Value root(int,Args a){
     double fr=f(r);
     if(fr==0) return result(r);
     check(signbit(fl)!=signbit(fr),"両端で符号が同じです");
-    boost::uintmax_t steps=128;
+    std::uintmax_t steps=128;
     auto close=[](double x,double y){return abs(y-x)<=1e-12*max({1.,abs(x),abs(y)});};
     auto p=boost::math::tools::toms748_solve(f,l,r,fl,fr,close,steps);
     check(close(p.first,p.second),"求根が収束しません");
@@ -66,7 +66,7 @@ template<int sign> static Value optimum(int,Args a){
     double l=num(a[1]), r=num(a[2]);
     check(l<r && isfinite(r-l),"区間が不正です");
     auto g=[&](double x){return sign*f(x);};
-    boost::uintmax_t steps=256;
+    std::uintmax_t steps=256;
     auto best=boost::math::tools::brent_find_minima(g,l,r,26,steps);
     check(steps<256,"最適化が収束しません");
     best=min({best,make_pair(l,g(l)),make_pair(r,g(r))},

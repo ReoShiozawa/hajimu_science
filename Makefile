@@ -1,10 +1,16 @@
 HAJIMU ?= ../../../jp/nihongo
 CXXFLAGS ?= -O2 -Wall -Wextra -std=c++17
 TARGET := hajimu_science.hjp
+PYTHON ?= python3
+ifeq ($(shell uname -s),Darwin)
+BOOST_INCLUDE ?= /opt/homebrew/include
+endif
+ifneq ($(strip $(BOOST_INCLUDE)),)
+CPPFLAGS += -isystem "$(BOOST_INCLUDE)"
+endif
 .PHONY: all test
 all: $(TARGET)
 $(TARGET): plugin.cpp $(wildcard *.hpp *.h) Makefile
-	$(CXX) $(CXXFLAGS) -I. -isystem $(BOOST_INCLUDE) -fPIC -shared plugin.cpp $(LDLIBS) -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I. -fPIC -shared $(LDFLAGS) plugin.cpp $(LDLIBS) -o $@
 test: all
-	python3 tests/regression.py "$(HAJIMU)"
-BOOST_INCLUDE ?= /opt/homebrew/include
+	$(PYTHON) tests/regression.py "$(HAJIMU)"

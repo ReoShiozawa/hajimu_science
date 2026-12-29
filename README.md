@@ -2,7 +2,7 @@
 
 ## 公式パッケージの導入
 
-v0.1.0 は macOS arm64 向けです。はじむ v1.6.0 で検証しています。
+v0.1.1 の対象は macOS arm64、Linux x64（Ubuntu 24.04）、Windows x64（MSYS2 UCRT64）です。はじむ v1.6.0 を使用します。
 新しいプロジェクトでは最初に `nihongo pkg init` を実行します。
 
 ```sh
@@ -12,7 +12,7 @@ nihongo pkg add hajimu_science
 はじむからは `取り込む "hajimu_science" として P` で使用できます。
 以下のビルド手順はソースから開発する場合のものです。
 
-macOS / はじむ v1.6.0 / C++17。各コマンドはパッケージ直下で実行。
+はじむ v1.6.0 / C++17。各コマンドはパッケージ直下で実行。
 Python 3 はテストの起動と出力照合にだけ使用。実行時は .hjp を直接読み込む。
 
 ```sh
@@ -26,8 +26,14 @@ make test HAJIMU=../../../jp/nihongo
 `P["エラー"]()` (last_error) で理由、`P["エラー情報"]()` (error_info) で
 詳細配列を取得できる。正常時はそれぞれ空文字列と空配列。
 
-ビルドには Boost.Math ヘッダーが必要（1.88.0 で確認）。
-既定の /opt/homebrew/include 以外では `make BOOST_INCLUDE=/path/to/include`。
+Boost.Math と Boost.Odeint のヘッダーを使う。Boost の実行時 DLL は不要。
+macOS は Homebrew の boost（既定は /opt/homebrew/include）、Ubuntu 24.04 は
+`libboost-dev`、MSYS2 UCRT64 は `mingw-w64-ucrt-x86_64-boost` を使用。
+独自の配置では `make BOOST_INCLUDE=/path/to/include` で指定できる。
+
+テストは `make test HAJIMU=/absolute/path/to/nihongo`。Windows では UCRT64 の
+ネイティブ Python 3 を使い、`make test HAJIMU=C:/tools/hajimu.exe` とする。
+必要なら `PYTHON=python3` を実行ファイルのパスで上書きできる。
 
 ```jp
 取り込む "hajimu_science" として P

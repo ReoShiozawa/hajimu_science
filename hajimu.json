@@ -1,14 +1,16 @@
 {
   "schema_version": 2,
   "name": "hajimu_science",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "数値積分、微分、最適化と補間",
   "author": "Reo Shiozawa",
   "license": "MIT",
   "language": "C++17",
   "entry": "hajimu_science.hjp",
   "platforms": [
-    "macos"
+    "macos",
+    "linux",
+    "windows"
   ],
   "dependencies": {},
   "build": "make"
