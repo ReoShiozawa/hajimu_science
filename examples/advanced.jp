@@ -1,0 +1,16 @@
+取り込む "./hajimu_science.hjp" として P
+// ポンプの運転例。時刻は分、流量は L/分。
+変数 minutes = [0,1,3,4]
+変数 flow = ベクトル([0,4,4,0])
+変数 liters = P["累積台形積分"](minutes,flow)
+表示(liters)
+表示(P["積分分位点"](minutes,flow,0.5))
+
+// 設計曲線を同じ時間で積分し、送水量の差を L で求める。
+関数 designFlow(t):
+    戻す 1.5*t*(4-t)
+終わり
+変数 plan = P["区分適応積分"](designFlow,minutes,0.00000001,0.00000001,100)
+表示(plan[0])
+表示(plan[0]-liters[3])
+表示(plan[1]<0.00000001)

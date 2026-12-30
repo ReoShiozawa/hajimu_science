@@ -15,6 +15,7 @@ static double valid(double x){
 }
 static Value result(double x){return hajimu_number(valid(x));}
 #include "solvers.hpp"
+#include "multivariate.hpp"
 
 static auto functionOf(Value f){
     check(hajimu_runtime_available() && f.type==VALUE_FUNCTION,"はじむの関数が必要です");
@@ -24,6 +25,7 @@ static auto functionOf(Value f){
         return num(y.v);
     };
 }
+#include "quadrature.hpp"
 static Value derivative(int,Args a){
     return result(boost::math::differentiation::finite_difference_derivative(functionOf(a[0]),num(a[1])));
 }
@@ -46,6 +48,14 @@ static Value integral(int,Args a){
     check(err*half<=1e-8*max(1.,abs(v)),"積分の推定誤差が大きすぎます");
     return result(sign*v);
 }
+template<class F> static double bracketRoot(F f,double l,double r,double fl,double fr){
+    check(signbit(fl)!=signbit(fr),"両端で符号が同じです");
+    std::uintmax_t steps=128;
+    auto close=[](double x,double y){return abs(y-x)<=1e-12*max({1.,abs(x),abs(y)});};
+    auto p=boost::math::tools::toms748_solve(f,l,r,fl,fr,close,steps);
+    check(close(p.first,p.second),"求根が収束しません");
+    return valid(p.first+(p.second-p.first)/2);
+}
 static Value root(int,Args a){
     auto f=functionOf(a[0]);
     double l=num(a[1]), r=num(a[2]);
@@ -54,12 +64,28 @@ static Value root(int,Args a){
     if(fl==0) return result(l);
     double fr=f(r);
     if(fr==0) return result(r);
-    check(signbit(fl)!=signbit(fr),"両端で符号が同じです");
-    std::uintmax_t steps=128;
-    auto close=[](double x,double y){return abs(y-x)<=1e-12*max({1.,abs(x),abs(y)});};
-    auto p=boost::math::tools::toms748_solve(f,l,r,fl,fr,close,steps);
-    check(close(p.first,p.second),"求根が収束しません");
-    return result(p.first+(p.second-p.first)/2);
+    return result(bracketRoot(f,l,r,fl,fr));
+}
+static Value rootsOnGrid(int,Args a){
+    auto f=functionOf(a[0]);
+    int n=vectorLength(a[1]);
+    check(n>=2 && n<=10001,"格子は2〜10001点です");
+    State x(n),roots;
+    for(int i=0;i<n;i++){
+        x[i]=element(a[1],i);
+        if(i) check(x[i]>x[i-1] && isfinite(x[i]-x[i-1]),"格子は有限幅の狭義昇順です");
+    }
+    // 隣接区間で端点の評価値を共有し、格子点上の根は一度だけ返す。
+    double prev=f(x[0]);
+    if(prev==0) roots.push_back(x[0]);
+    for(int i=1;i<n;i++){
+        double y=f(x[i]);
+        if(y==0) roots.push_back(x[i]);
+        else if(prev!=0 && signbit(prev)!=signbit(y))
+            roots.push_back(bracketRoot(f,x[i-1],x[i],prev,y));
+        prev=y;
+    }
+    return arrayOf(roots);
 }
 template<int sign> static Value optimum(int,Args a){
     auto f=functionOf(a[0]);
@@ -93,6 +119,7 @@ struct Samples {
         }
     }
 };
+#include "pchip.hpp"
 template<bool cubic> static Value interpolate(int,Args a){
     Samples s(a);
     double t=num(a[2]);
@@ -139,11 +166,22 @@ PLUGIN("hajimu_science",
     API("常微分方程式","rk4",rk4,5),
     API("微分","derivative",derivative,2),
     API("二階微分","second_derivative",second,3),
+    API("多変数勾配","gradient_nd",firstPartial<false>,2),
+    API("ヤコビ行列","jacobian",firstPartial<true>,2),
+    API("方向微分","directional_derivative",directional,3),
+    API("ヘッセ行列","hessian",secondPartial<false>,2),
+    API("ラプラシアン","laplacian",secondPartial<true>,2),
     API("積分","integrate",integral,3),
+    API("適応積分","integrate_adaptive",adaptiveIntegral<false>,6),
+    API("区分適応積分","integrate_piecewise",adaptiveIntegral<true>,5),
+    API("累積台形積分","cumulative_trapezoid",sampleIntegral<false>,2),
+    API("積分分位点","integral_quantile",sampleIntegral<true>,3),
     API("求根","root",root,3),
+    API("格子求根","roots_on_grid",rootsOnGrid,2),
     API("最小化","minimize",optimum<1>,3),
     API("最大化","maximize",optimum<-1>,3),
     API("線形補間","linear_interp",interpolate<false>,3),
     API("スプライン補間","cubic_spline",interpolate<true>,3),
+    API("形状保持補間","pchip",pchip,3),
     API("台形積分","trapezoid",trapezoid,2),
     API("勾配","gradient",gradient,2))

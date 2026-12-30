@@ -1,0 +1,19 @@
+取り込む "./hajimu_science.hjp" として P
+// 幅と高さを m で与え、面積と周長がどう変化するか調べる。
+関数 panelArea(p):
+    戻す p[0]*p[1]
+終わり
+関数 panelMeasures(p):
+    戻す [p[0]*p[1],2*(p[0]+p[1])]
+終わり
+変数 dims = [4,3]
+表示(P["多変数勾配"](panelArea,dims))
+表示(P["ヤコビ行列"](panelMeasures,dims))
+
+// 幅を10 cm増やし、高さを5 cm減らす。一次近似と実際の面積差を比較する。
+変数 change = [0.1,-0.05]
+変数 predicted = P["方向微分"](panelArea,dims,change)
+変数 curvature = P["ヘッセ行列"](panelArea,dims)
+表示(predicted)
+表示(predicted+curvature[0][1]*change[0]*change[1])
+表示(panelArea([4.1,2.95])-panelArea(dims))
