@@ -16,6 +16,7 @@ static double valid(double x){
 static Value result(double x){return hajimu_number(valid(x));}
 #include "solvers.hpp"
 #include "multivariate.hpp"
+#include "system_root.hpp"
 
 static auto functionOf(Value f){
     check(hajimu_runtime_available() && f.type==VALUE_FUNCTION,"はじむの関数が必要です");
@@ -160,6 +161,7 @@ static Value gradient(int,Args a){
     return out;
 }
 PLUGIN("hajimu_science",
+    API("連立求根","root_system",rootSystem,7),
     API("多変数最小化","minimize_nd",nelderMead<1>,5),
     API("多変数最大化","maximize_nd",nelderMead<-1>,5),
     API("適応常微分方程式","rk_adaptive",adaptive,7),

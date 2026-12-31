@@ -14,3 +14,4 @@ $(TARGET): plugin.cpp $(wildcard *.hpp *.h) Makefile
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I. -fPIC -shared $(LDFLAGS) plugin.cpp $(LDLIBS) -o $@
 test: all
 	$(PYTHON) tests/regression.py "$(HAJIMU)"
+	$(PYTHON) tests/system_root.py "$(HAJIMU)"
