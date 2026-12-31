@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "name": "hajimu_science",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "数値積分、微分、最適化と補間",
   "author": "Reo Shiozawa",
   "license": "MIT",
