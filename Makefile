@@ -15,3 +15,4 @@ $(TARGET): plugin.cpp $(wildcard *.hpp *.h) Makefile
 test: all
 	$(PYTHON) tests/regression.py "$(HAJIMU)"
 	$(PYTHON) tests/system_root.py "$(HAJIMU)"
+	$(PYTHON) tests/budgeted.py "$(HAJIMU)"

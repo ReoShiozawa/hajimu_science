@@ -27,6 +27,7 @@ static auto functionOf(Value f){
     };
 }
 #include "quadrature.hpp"
+#include "budgeted.hpp"
 static Value derivative(int,Args a){
     return result(boost::math::differentiation::finite_difference_derivative(functionOf(a[0]),num(a[1])));
 }
@@ -161,6 +162,10 @@ static Value gradient(int,Args a){
     return out;
 }
 PLUGIN("hajimu_science",
+    API("尺度付き微分","derivative_scaled",Budgeted::derivative,4),
+    API("尺度探索開始","solver_begin",Budgeted::begin,9),API("尺度探索状態","solver_info",Budgeted::info,1),
+    API("評価値を返す","solver_submit",Budgeted::submit,3),API("尺度探索確定","solver_result",Budgeted::result,1),
+    API("尺度探索中断","solver_close",Budgeted::close,1),
     API("連立求根","root_system",rootSystem,7),
     API("多変数最小化","minimize_nd",nelderMead<1>,5),
     API("多変数最大化","maximize_nd",nelderMead<-1>,5),
